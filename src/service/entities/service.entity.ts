@@ -27,4 +27,9 @@ export class Service {
 
   @Column()
   chuId: string
+
+  // Téléphones fixes (flotte) attribués au SERVICE, pas à une personne
+  // (28/11/2026) : gérés dans l'admin, consultés par tous les services.
+  @Column({ type: 'jsonb', nullable: true })
+  telephones: { numero: string; libelle?: string }[] | null;
 }
