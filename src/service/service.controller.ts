@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 
 import {
@@ -17,6 +18,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
+import { AdminGuard } from '../common/guards/admin.guard';
 import { ServiceService } from './service.service';
 
 import { CreateServiceDto } from './dto/create-service.dto';
@@ -29,6 +31,7 @@ export class ServiceController {
   constructor(private readonly serviceService: ServiceService) {}
 
   @Post()
+  @UseGuards(AdminGuard)
   @ApiOperation({
     summary: 'Créer un service',
   })
@@ -60,6 +63,7 @@ export class ServiceController {
   }
 
   @Patch(':id')
+  @UseGuards(AdminGuard)
   @ApiOperation({
     summary: 'Modifier un service',
   })
@@ -71,6 +75,7 @@ export class ServiceController {
   }
 
   @Delete(':id')
+  @UseGuards(AdminGuard)
   @ApiOperation({
     summary: 'Supprimer un service',
   })
