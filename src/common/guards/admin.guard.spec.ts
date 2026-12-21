@@ -17,8 +17,8 @@ describe('AdminGuard', () => {
     expect([passe(agent('Major')), passe(agent('Agent administratif')), passe({})]).toEqual([false, false, false]);
   });
 
-  it('protège les écritures, pas la lecture', () => {
+  it('couvre les téléphones ; créer et supprimer relèvent du DeveloppeurGuard', () => {
     const garde = (c: any, m: string) => (Reflect.getMetadata(GUARDS_METADATA, c.prototype[m]) ?? []).includes(AdminGuard);
-    expect(['create', 'update', 'remove', 'findAll', 'findOne'].map((m) => garde(ServiceController, m))).toEqual([true, true, true, false, false]);
+    expect(['create', 'update', 'remove', 'findAll', 'findOne'].map((m) => garde(ServiceController, m))).toEqual([false, true, false, false, false]);
   });
 });

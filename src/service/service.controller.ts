@@ -8,6 +8,8 @@ import {
   Post,
   Query,
   UseGuards,
+  Req,
+  ForbiddenException,
 } from '@nestjs/common';
 
 import {
@@ -19,6 +21,7 @@ import {
 } from '@nestjs/swagger';
 
 import { AdminGuard } from '../common/guards/admin.guard';
+import { DeveloppeurGuard } from '../common/guards/developpeur.guard';
 import { ServiceService } from './service.service';
 
 import { CreateServiceDto } from './dto/create-service.dto';
@@ -31,7 +34,7 @@ export class ServiceController {
   constructor(private readonly serviceService: ServiceService) {}
 
   @Post()
-  @UseGuards(AdminGuard)
+  @UseGuards(DeveloppeurGuard)
   @ApiOperation({
     summary: 'Créer un service',
   })
@@ -70,12 +73,20 @@ export class ServiceController {
   @ApiBody({
     type: UpdateServiceDto,
   })
-  update(@Param('id') id: string, @Body() dto: UpdateServiceDto) {
+  update(@Param('id') id: string, @Body() dto: UpdateServiceDto, @Req() req: { user?: any }) {
+    // Nom, adresse, type et activation relient les services entre eux : un
+    // administrateur ne règle que les numéros de téléphone.
+    const agent = req.user;
+    const estCompte = Array.isArray(agent?.services) && agent.services.length > 0 && agent.role !== 'SERVICE';
+    const interdits = Object.entries(dto).some(([champ, valeur]) => champ !== 'telephones' && valeur !== undefined);
+    if (estCompte && interdits) {
+      throw new ForbiddenException('Réservé aux développeurs de la plateforme : seuls les téléphones sont modifiables');
+    }
     return this.serviceService.update(id, dto);
   }
 
   @Delete(':id')
-  @UseGuards(AdminGuard)
+  @UseGuards(DeveloppeurGuard)
   @ApiOperation({
     summary: 'Supprimer un service',
   })
